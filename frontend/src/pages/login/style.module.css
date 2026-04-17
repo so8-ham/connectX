@@ -1,0 +1,67 @@
+.Cardcontainer{
+ height: 80vh;
+ display: flex;
+ border-radius: 10px;
+ overflow: hidden;
+ width: 80vh;
+ border-radius: 10px;
+ background: white;
+ box-shadow: 10px 10px 15px rgb(173,173,173);
+}
+.container{
+    display: flex;
+    justify-content: center;
+    height: 90vh;
+    align-items: center;
+    background: snow;
+}
+.Cardcontainer_left{
+    flex: 0.6;
+    padding: 2rem;
+    text-align: center;
+}
+.Cardcontainer_right{
+    flex: 0.4;
+    background: #5e07e0ad;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding-inline: 1.2rem;
+}
+.Card_left-heading{
+    font-weight: bold;
+    font-size: 1.8rem;
+}
+.inputField{
+    padding-inline: 1.3rem;
+    padding-block: 0.8rem;
+    outline: none;
+    border-radius: 10px;
+    border: 1px solid snow;
+    width: 100%;
+}
+.inputRow{
+    display: flex;
+    gap: 1.2rem;
+    width: fit-content;
+}
+.inputContainer{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 1.3rem;
+    max-width: 400px;
+    margin: 0 auto;
+    gap: 1.5rem;
+}
+.buttonwithOutline{
+    padding: 0.8rem;
+    background: rgb(236, 236, 236);
+    width: 100%;
+    border-radius: 10px;
+    cursor: pointer;
+}

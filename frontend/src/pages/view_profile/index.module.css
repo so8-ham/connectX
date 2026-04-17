@@ -1,0 +1,116 @@
+.container {
+    padding: 1.5rem;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.backDropContainer {
+    width: 100%;
+    height: 180px;
+    background: url("https://thumbs.dreamstime.com/b/business-man-cartoon-character-vector-illustration-print-design-instant-download-digital-download-generative-ai-business-man-321798149.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    border-radius: 12px 12px 0 0;
+}
+
+.backDrop {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    position: absolute;
+    bottom: -60px;
+    left: 2rem;
+    border: 4px solid #fff;
+    background-color: #fff;
+}
+
+.profileContainerDetails {
+    padding-top: 70px;
+    padding-inline: 1rem;
+}
+
+.Card {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+}
+
+.card__profileContainer {
+    width: 100%;
+    height: 200px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #e2e8f0;
+}
+
+.postThumbnail {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.connectBtn {
+    padding-inline: 1.2rem;
+    padding-block: 0.5rem;
+    background: #0a66c2;
+    outline: none;
+    border: none;
+    color: white;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.connectBtn:hover {
+    background: #0857a4;
+}
+
+.connectedButton {
+    padding-inline: 1.2rem;
+    padding-block: 0.5rem;
+    border: 1px solid #0a66c2;
+    background: transparent;
+    outline: none;
+    color: #0a66c2;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.connectedButton:hover {
+    background: #eff6ff;
+}
+
+.workHistoryContainer {
+    display: flex;
+    gap: 1.4rem;
+    padding-top: 1.4rem;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.workHistoryCard {
+    min-width: fit-content;
+    padding-inline: 1.5rem;
+    padding-block: 1rem;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.postCard {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.8rem;
+    margin-bottom: 0.8rem;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}

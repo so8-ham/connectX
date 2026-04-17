@@ -1,0 +1,50 @@
+.container{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 1.2rem;
+}
+.mainContainer{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4rem;
+    padding-inline: 2rem;
+    height: 80vh;
+}
+.img{
+    height: 400px;
+    width: 500px;
+}
+.mainContainer_left{
+    flex: 0.5;
+}
+.mainContainer_right{
+    flex: 0.5;
+}
+
+.mainContainer_left> p:nth-child(1){
+    font-size: 2.9rem;
+    background: -webkit-linear-gradient(45deg,#000000,#e19d9d);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: bold;
+}
+
+.mainContainer_left> p:nth-child(2){
+    font-size: 1.7rem;
+    color: #4D4D4D;
+}
+
+.mainContainer_left>div.buttonjoin{
+    width: fit-content;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: all 0.2s;
+    margin-top: 0.8rem;
+    font-size: 1.4rem;
+    background-color: rgb(231, 99, 233);
+    color: white;
+    border-radius: 20px;
+    padding-inline: 1.2rem;
+    padding-block: 0.6rem;
+}

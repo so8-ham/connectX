@@ -50,6 +50,18 @@ const profileSchema=new mongoose.Schema({
     education:{
         type:[educationSchema],
         default:[],
+    },
+    skills: {
+        type: [String],
+        default: [],
+    },
+    cvFile: {
+        type: String,
+        default: "",
+    },
+    backgroundImage: {
+        type: String,
+        default: "",
     }
 });
 const profile=mongoose.model("profile",profileSchema);

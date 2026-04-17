@@ -5,20 +5,30 @@ import PDFDocument from "pdfkit";
 import fs from "fs";
 import bcrypt from "bcrypt";
 import Connection from "../models/connection.model.js"
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadsDirectory = path.resolve(__dirname, "../uploads");
 
 const convertUserDataToPDF = async (userProfile) => {
-   // Placeholder function to simulate PDF conversion
    const doc = new PDFDocument();
-   const outputPath = crypto.randomBytes(32).toString("hex") + ".pdf";
-   const stream = fs.createWriteStream("uploads/", outputPath);
+   const outputFileName = `${crypto.randomBytes(16).toString("hex")}.pdf`;
+   const outputPath = path.join(uploadsDirectory, outputFileName);
+   const stream = fs.createWriteStream(outputPath);
 
    doc.pipe(stream);
-   doc.image(`uploads/${userProfile.userId.profilePicture}`, { align: "center", width: 100 });
+   const profileImagePath = path.join(uploadsDirectory, userProfile.userId?.profilePicture || "default.jpg");
+   if (fs.existsSync(profileImagePath)) {
+      doc.image(profileImagePath, { align: "center", width: 100 });
+   }
    doc.fontSize(14).text(`Name: ${userProfile.userId.name}`);
    doc.fontSize(14).text(`Email: ${userProfile.userId.email}`);
    doc.fontSize(14).text(`Username: ${userProfile.userId.username}`);
-   doc.fontSize(14).text(`Bio: ${userProfile.bio || "N/A"}`);
-   doc.fontSize(14).text(`Current Position: ${userProfile.currentPosition || "N/A"}`);
+   doc.fontSize(14).text(`Description: ${userProfile.bio || "N/A"}`);
+   doc.fontSize(14).text(`Skills: ${(userProfile.skills || []).join(", ") || "N/A"}`);
+   doc.fontSize(14).text(`Current Position: ${userProfile.currentPost || "N/A"}`);
 
    doc.fontSize(14).text("Past Work");
 
@@ -29,16 +39,20 @@ const convertUserDataToPDF = async (userProfile) => {
    });
 
    doc.end();
-   return outputPath;
+   await new Promise((resolve, reject) => {
+      stream.on("finish", resolve);
+      stream.on("error", reject);
+   });
+   return outputFileName;
 }
 
 
 export const register = async (req, res) => {
    try {
 
-      const { name, email, password } = req.body || {};
+      const { name, email, password, username } = req.body || {};
 
-      if (!name || !email || !password) {
+      if (!name || !email || !password || !username) {
          return res.status(400).json({ message: "please fill all the fields" });
       }
       const user = await User.findOne({
@@ -48,9 +62,15 @@ export const register = async (req, res) => {
          return res.status(400).json({ message: "User already exists" });
       }
 
+      const existingUsername = await User.findOne({ username });
+      if (existingUsername) {
+         return res.status(400).json({ message: "Username already taken" });
+      }
+
       const hashedPassword = await bcrypt.hash(password, 10);
       const newUser = new User({
          name,
+         username,
          email,
          password: hashedPassword
       });
@@ -133,7 +153,7 @@ export const updateUserProfile = async (req, res) => {
 
 export const getUserAndProfile = async (req, res) => {
    try {
-      const { token } = req.body;
+      const token = req.query.token || req.body.token;
       const user = await User.findOne({ token: token });
       if (!user) {
          return res.status(404).json({ message: "User not found" });
@@ -165,6 +185,57 @@ export const updateProfileData = async (req, res) => {
    }
 }
 
+export const upsertMyProfile = async (req, res) => {
+   try {
+      const authHeader = req.headers.authorization || "";
+      const headerToken = authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : "";
+      const token = req.body?.token || req.query?.token || headerToken;
+      const { bio, currentPost, skills } = req.body;
+      if (!token) {
+         return res.status(400).json({ message: "Token is required" });
+      }
+      const user = await User.findOne({ token: token });
+      if (!user) {
+         return res.status(404).json({ message: "User not found" });
+      }
+
+      const profile = await Profile.findOne({ userId: user._id });
+      if (!profile) {
+         return res.status(404).json({ message: "Profile not found" });
+      }
+
+      if (typeof bio === "string") {
+         profile.bio = bio;
+      }
+      if (typeof currentPost === "string") {
+         profile.currentPost = currentPost;
+      }
+      if (typeof skills === "string") {
+         profile.skills = skills
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter(Boolean);
+      }
+
+      if (req.files?.profile_picture?.[0]) {
+         user.profilePicture = req.files.profile_picture[0].filename;
+         await user.save();
+      }
+      if (req.files?.background_image?.[0]) {
+         profile.backgroundImage = req.files.background_image[0].filename;
+      }
+      if (req.files?.cv_file?.[0]) {
+         profile.cvFile = req.files.cv_file[0].filename;
+      }
+
+      await profile.save();
+      const populatedProfile = await Profile.findById(profile._id).populate("userId", "name email username profilePicture");
+      return res.status(200).json({ message: "Profile updated successfully", profile: populatedProfile });
+   } catch (err) {
+      return res.status(500).json({ message: "Something went wrong", error: err.message });
+   }
+}
+
 export const getAllUserProfiles = async (req, res) => {
    try {
       const profiles = await Profile.find().populate("userId", "name email username profilePicture");
@@ -175,13 +246,24 @@ export const getAllUserProfiles = async (req, res) => {
 }
 
 export const downloadResume = async (req, res) => {
-   const user_id = req.query.userId;
-   const userProfile = await Profile.findOne({ userId: user_id })
-      .populate("userId", "name email username profilePicture resume");
-   let outputPath = await convertUserDataToPDF(userProfile);
-   return res.json({ "message": outputPath });
+   try {
+      const user_id = req.query.userId;
+      const userProfile = await Profile.findOne({ userId: user_id })
+         .populate("userId", "name email username profilePicture");
 
+      if (!userProfile) {
+         return res.status(404).json({ message: "Profile not found" });
+      }
 
+      if (userProfile.cvFile) {
+         return res.json({ message: userProfile.cvFile, type: "uploaded_cv" });
+      }
+
+      const outputFileName = await convertUserDataToPDF(userProfile);
+      return res.json({ message: outputFileName, type: "generated_cv" });
+   } catch (err) {
+      return res.status(500).json({ message: "Something went wrong", error: err.message });
+   }
 }
 
 export const sendConnectionRequest = async (req, res) => {
@@ -217,7 +299,7 @@ export const sendConnectionRequest = async (req, res) => {
 }
 
 export const getMyConnectionRequests = async (req, res) => {
-   const { token } = req.body;
+   const token = req.body?.token || req.query?.token;
 
    try {
       const user = await User.findOne({ token: token });
@@ -228,24 +310,44 @@ export const getMyConnectionRequests = async (req, res) => {
       const connectionRequests = await Connection.find({ connectionId: user._id })
          .populate("userId", "name email username profilePicture");
 
-      res.status(200).json({ connectionRequests });
-      return res.json({ connectionRequests });
+      return res.status(200).json({ connectionRequests });
    } catch (err) {
       res.status(500).json({ message: "Something went wrong", error: err.message });
    }
 }
 
-
-export const whatAreMyConnections = async (req, res) => {
-   const { token } = req.body;
+export const getMySentConnectionRequests = async (req, res) => {
+   const { token } = req.query;
    try {
       const user = await User.findOne({ token: token });
       if (!user) {
          return res.status(404).json({ message: "User not found" });
       }
-      const connections_found = await Connection.find({ connectionId: user._id })
-         .populate("userId", "name email username profilePicture");
-      res.status(200).json(connections_found);
+
+      const sentRequests = await Connection.find({ userId: user._id })
+         .populate("connectionId", "name username profilePicture");
+
+      return res.status(200).json({ sentRequests });
+   } catch (err) {
+      return res.status(500).json({ message: "Something went wrong", error: err.message });
+   }
+}
+
+
+export const whatAreMyConnections = async (req, res) => {
+   const token = req.body?.token || req.query?.token;
+   try {
+      const user = await User.findOne({ token: token });
+      if (!user) {
+         return res.status(404).json({ message: "User not found" });
+      }
+      const connections_found = await Connection.find({
+         status_accepted: true,
+         $or: [{ connectionId: user._id }, { userId: user._id }]
+      })
+         .populate("userId", "name email username profilePicture")
+         .populate("connectionId", "name email username profilePicture");
+      return res.status(200).json(connections_found);
 
 
 
