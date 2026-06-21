@@ -15,25 +15,12 @@ const DashboardLayout = ({ children }) => {
   const dispatch = useDispatch();
   const authState = useSelector((state) => state.auth);
   const [selectedProfile, setSelectedProfile] = useState(null);
-  const [isMyProfileOpen, setIsMyProfileOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [incomingRequests, setIncomingRequests] = useState([]);
   const [sentRequests, setSentRequests] = useState([]);
   const [statusMessage, setStatusMessage] = useState("");
   const [allPosts, setAllPosts] = useState([]);
   const [profilesList, setProfilesList] = useState([]);
-  const [myExperiencePost, setMyExperiencePost] = useState("");
-  const [myExperienceMedia, setMyExperienceMedia] = useState(null);
-  const [isPostingExperience, setIsPostingExperience] = useState(false);
-  const [profileForm, setProfileForm] = useState({
-    bio: "",
-    currentPost: "",
-    skills: "",
-    profilePicture: null,
-    backgroundImage: null,
-    cvFile: null,
-  });
   const [isAuthReady, setIsAuthReady] = useState(false);
 
   const profilesSource = profilesList.length > 0 ? profilesList : (authState?.all_users || []);
@@ -41,14 +28,6 @@ const DashboardLayout = ({ children }) => {
   const discoverProfiles = useMemo(() => {
     return profilesSource.filter((profile) => profile?.userId?._id && profile.userId._id !== myUserId);
   }, [profilesSource, myUserId]);
-
-  const myProfile = useMemo(() => {
-    const userProfile = authState?.user_profile || authState?.user;
-    if (!userProfile) return null;
-    const myId = userProfile?.userId?._id;
-    if (!myId) return null;
-    return profilesSource.find((profile) => profile.userId?._id === myId) || userProfile;
-  }, [profilesSource, authState]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -63,17 +42,6 @@ const DashboardLayout = ({ children }) => {
     }
     setIsAuthReady(true);
   }, [dispatch, router]);
-
-  useEffect(() => {
-    if (myProfile) {
-      setProfileForm((prev) => ({
-        ...prev,
-        bio: myProfile.bio || "",
-        currentPost: myProfile.currentPost || "",
-        skills: (myProfile.skills || []).join(", "),
-      }));
-    }
-  }, [myProfile]);
 
   useEffect(() => {
     if (authState?.all_users?.length) {
@@ -146,94 +114,6 @@ const DashboardLayout = ({ children }) => {
     }
   };
 
-  const handleProfileSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      const token = localStorage.getItem("token") || authState?.user?.token || "";
-      if (!token) {
-        throw new Error("Login required. Please login again.");
-      }
-      const formData = new FormData();
-      formData.append("token", token);
-      formData.append("bio", profileForm.bio);
-      formData.append("currentPost", profileForm.currentPost);
-      formData.append("skills", profileForm.skills);
-      if (profileForm.profilePicture) formData.append("profile_picture", profileForm.profilePicture);
-      if (profileForm.backgroundImage) formData.append("background_image", profileForm.backgroundImage);
-      if (profileForm.cvFile) formData.append("cv_file", profileForm.cvFile);
-
-      const updateRes = await fetch(`${BASE_URL}/user/upsert_my_profile`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-      const updateData = await updateRes.json();
-      if (!updateRes.ok) {
-        throw new Error(updateData?.message || "Failed to update profile");
-      }
-
-      if (updateData?.profile) {
-        const updatedProfile = updateData.profile;
-        const updatedUserId = typeof updatedProfile.userId === "string"
-          ? updatedProfile.userId
-          : updatedProfile.userId?._id;
-
-        setProfilesList((prev) => {
-          const source = prev.length ? prev : (authState?.all_users || []);
-          let found = false;
-          const next = source.map((profile) => {
-            const profileUserId = typeof profile.userId === "string" ? profile.userId : profile.userId?._id;
-            if (profileUserId === updatedUserId) {
-              found = true;
-              return { ...profile, ...updatedProfile, userId: profile.userId };
-            }
-            return profile;
-          });
-          if (!found && updatedUserId) {
-            next.unshift({
-              ...updatedProfile,
-              userId: authState?.user?.userId || myProfile?.userId || updatedProfile.userId,
-            });
-          }
-          return next;
-        });
-
-        setProfileForm((prev) => ({
-          ...prev,
-          bio: updatedProfile.bio || "",
-          currentPost: updatedProfile.currentPost || "",
-          skills: (updatedProfile.skills || []).join(", "),
-          profilePicture: null,
-          backgroundImage: null,
-          cvFile: null,
-        }));
-      }
-
-      const allProfilesRes = await fetch(`${BASE_URL}/user/get_all_user_profiles`);
-      const allProfilesData = await allProfilesRes.json();
-      if (allProfilesData?.profiles) {
-        setProfilesList(allProfilesData.profiles);
-      }
-
-      if (updateData?.profile && selectedProfile?.userId?._id === authState?.user_profile?.userId?._id) {
-        setSelectedProfile((prev) => prev ? { ...prev, ...updateData.profile } : prev);
-      }
-
-      dispatch(setTokenIsThere());
-      setStatusMessage(updateData?.message || "Profile updated successfully.");
-      alert(updateData?.message || "Profile updated");
-    } catch (err) {
-      console.error(err);
-      setStatusMessage(err?.message || "Failed to update profile.");
-      alert(err?.message || "Failed to update profile");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleConnect = async (profile) => {
     if (!profile?.userId?._id) return;
     setIsConnecting(true);
@@ -273,42 +153,6 @@ const DashboardLayout = ({ children }) => {
       setStatusMessage("Failed to accept request");
     }
   };
-
-  const handlePostExperience = async (e) => {
-    e.preventDefault();
-    if (!myExperiencePost.trim() && !myExperienceMedia) return;
-    setIsPostingExperience(true);
-    try {
-      const token = localStorage.getItem("token");
-      const formData = new FormData();
-      formData.append("token", token);
-      formData.append("body", myExperiencePost.trim());
-      if (myExperienceMedia) {
-        formData.append("media", myExperienceMedia);
-      }
-      await fetch(`${BASE_URL}/post`, {
-        method: "POST",
-        body: formData,
-      });
-      setMyExperiencePost("");
-      setMyExperienceMedia(null);
-      const response = await fetch(`${BASE_URL}/posts`);
-      const data = await response.json();
-      setAllPosts(data?.posts || []);
-      setStatusMessage("Your experience post has been published.");
-    } catch (err) {
-      console.error(err);
-      setStatusMessage("Failed to publish experience post.");
-    } finally {
-      setIsPostingExperience(false);
-    }
-  };
-
-  const getPostsByUser = (userId) => {
-    if (!userId) return [];
-    return allPosts.filter((post) => post?.userId?._id === userId);
-  };
-
 
   if (!isAuthReady) {
     return null;
@@ -353,7 +197,7 @@ const DashboardLayout = ({ children }) => {
             </div>
 
             <div onClick={() => {
-              setIsMyProfileOpen(true);
+              router.push("/profile");
             }} className={styles.sidebarOptions}>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275" />
@@ -422,7 +266,7 @@ const DashboardLayout = ({ children }) => {
               <div
                 key={profile._id}
                 className={styles.extraContainer__profile}
-                onClick={() => setSelectedProfile(profile)}
+                onClick={() => router.push(`/view_profile/${profile.userId.username}`)}
               >
                 <img src={`${BASE_URL}/${profile.userId?.profilePicture}`} alt="" />
                 <div>
@@ -490,108 +334,6 @@ const DashboardLayout = ({ children }) => {
               ))}
             </div>
           </div>
-          </div>
-        )}
-
-        {isMyProfileOpen && (
-          <div className={styles.profileModalOverlay} onClick={() => setIsMyProfileOpen(false)}>
-            <div className={styles.profileModal} onClick={(e) => e.stopPropagation()}>
-              <div
-                className={styles.profileModalBg}
-                style={{
-                  backgroundImage: `url(${myProfile?.backgroundImage ? `${BASE_URL}/${myProfile.backgroundImage}` : `${BASE_URL}/${myProfile?.userId?.profilePicture || "default.jpg"}`})`,
-                }}
-              />
-              <div className={styles.profileModalContent}>
-                <img src={`${BASE_URL}/${myProfile?.userId?.profilePicture || "default.jpg"}`} alt="" />
-                <h3>{myProfile?.userId?.name || authState?.user?.userId?.name || "My Profile"}</h3>
-                <p className={styles.profileFormHint}>Keep your profile updated so people can discover you easily.</p>
-                <form onSubmit={handleProfileSubmit} className={styles.myProfileForm}>
-                  <label className={styles.formField}>
-                    <span>Description</span>
-                    <textarea
-                      placeholder="Write a short profile description"
-                      value={profileForm.bio}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
-                    />
-                  </label>
-                  <label className={styles.formField}>
-                    <span>Current Role</span>
-                    <input
-                      type="text"
-                      placeholder="e.g. Frontend Developer"
-                      value={profileForm.currentPost}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, currentPost: e.target.value }))}
-                    />
-                  </label>
-                  <label className={styles.formField}>
-                    <span>Skills</span>
-                    <input
-                      type="text"
-                      placeholder="React, Node.js, UI Design"
-                      value={profileForm.skills}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, skills: e.target.value }))}
-                    />
-                  </label>
-                  <label className={styles.formField}>
-                    <span>Profile Photo</span>
-                    <input type="file" accept="image/*" onChange={(e) => setProfileForm((prev) => ({ ...prev, profilePicture: e.target.files?.[0] || null }))} />
-                  </label>
-                  <label className={styles.formField}>
-                    <span>Background Image</span>
-                    <input type="file" accept="image/*" onChange={(e) => setProfileForm((prev) => ({ ...prev, backgroundImage: e.target.files?.[0] || null }))} />
-                  </label>
-                  <label className={styles.formField}>
-                    <span>CV / Resume</span>
-                    <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setProfileForm((prev) => ({ ...prev, cvFile: e.target.files?.[0] || null }))} />
-                  </label>
-                  <button className={styles.saveProfileBtn} type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Saving..." : "Save Profile"}
-                  </button>
-                </form>
-
-                <div className={styles.profilePostsSection}>
-                  <h4>My Post Section</h4>
-                  <p>Share your experience with your network.</p>
-                  <form onSubmit={handlePostExperience} className={styles.experienceForm}>
-                    <textarea
-                      placeholder="Write your post description..."
-                      value={myExperiencePost}
-                      onChange={(e) => setMyExperiencePost(e.target.value)}
-                    />
-                    <label className={styles.uploadMediaField}>
-                      <span>Upload Photo / Video</span>
-                      <input
-                        type="file"
-                        accept="image/*,video/*"
-                        onChange={(e) => setMyExperienceMedia(e.target.files?.[0] || null)}
-                      />
-                    </label>
-                    {myExperienceMedia && (
-                      <p className={styles.mediaName}>Selected: {myExperienceMedia.name}</p>
-                    )}
-                    <button type="submit" disabled={isPostingExperience}>
-                      {isPostingExperience ? "Posting..." : "Post Experience"}
-                    </button>
-                  </form>
-                  <div className={styles.profilePostList}>
-                    {getPostsByUser(myProfile?.userId?._id).slice(0, 5).map((post) => (
-                      <div key={post._id} className={styles.profilePostCard}>
-                        <p>{post.body}</p>
-                        {post?.media && post?.fileType === "video" && (
-                          <video className={styles.profilePostMedia} controls>
-                            <source src={`${BASE_URL}/${post.media}`} />
-                          </video>
-                        )}
-                        {post?.media && post?.fileType !== "video" && (
-                          <img className={styles.profilePostMedia} src={`${BASE_URL}/${post.media}`} alt="" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         )}
 

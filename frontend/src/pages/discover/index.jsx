@@ -23,9 +23,12 @@ export default function DiscoverPage() {
     <UserLayout>
       <DashboardLayout>
         <div>
-          <h1>DiscoverPage</h1>
+          <h1>Discover People</h1>
+          <p className={styles.subtitle}>Click a profile to view details, connect, and download their resume.</p>
           <div className={styles.allUserProfile}>
-            {authState.all_profiles_fetched && authState.all_users.map((user) => {
+            {authState.all_profiles_fetched && authState.all_users
+              .filter((user) => user.userId?._id !== authState.user?.userId?._id)
+              .map((user) => {
               return (
                 <div onClick={() => {
                   router.push(`/view_profile/${user.userId.username}`)

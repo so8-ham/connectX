@@ -1,86 +1,284 @@
-.container {
-    padding: 1.5rem;
+.page {
     background: #fff;
     border-radius: 12px;
     border: 1px solid #e5e7eb;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
+    overflow: hidden;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
 }
 
-.backDropContainer {
-    width: 100%;
+.profileHeader {
+    position: relative;
+}
+
+.profileBanner {
     height: 180px;
-    background: url("https://thumbs.dreamstime.com/b/business-man-cartoon-character-vector-illustration-print-design-instant-download-digital-download-generative-ai-business-man-321798149.jpg");
     background-size: cover;
     background-position: center;
-    background-repeat: no-repeat;
-    position: relative;
-    border-radius: 12px 12px 0 0;
 }
 
-.backDrop {
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 50%;
-    position: absolute;
-    bottom: -60px;
-    left: 2rem;
-    border: 4px solid #fff;
-    background-color: #fff;
-}
-
-.profileContainerDetails {
-    padding-top: 70px;
-    padding-inline: 1rem;
-}
-
-.Card {
+.profileHeaderBody {
     display: flex;
     align-items: center;
-    gap: 1.4rem;
+    gap: 1rem;
+    padding: 0 1.5rem 1.2rem;
 }
 
-.card__profileContainer {
-    width: 100%;
-    height: 200px;
-    border-radius: 8px;
-    background: #f1f5f9;
-    overflow: hidden;
-    position: relative;
-    border: 1px solid #e2e8f0;
-}
-
-.postThumbnail {
-    width: 100%;
-    height: 100%;
+.profileAvatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
     object-fit: cover;
+    margin-top: -50px;
+    border: 4px solid #fff;
+    background: #fff;
 }
 
-.workHistoryContainer {
+.profileHeaderBody h2 {
+    margin: 0;
+}
+
+.username {
+    margin: 0.2rem 0 0;
+    color: #64748b;
+}
+
+.role {
+    margin: 0.3rem 0 0;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.statusMessage {
+    margin: 0;
+    padding: 0.75rem 1.5rem;
+    background: #f0f9ff;
+    color: #0c4a6e;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #e0f2fe;
+}
+
+.contentGrid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.mainColumn {
+    min-width: 0;
+}
+
+.sideColumn {
     display: flex;
-    gap: 1.4rem;
-    padding-top: 1.4rem;
-    width: 100%;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 1rem;
 }
 
-.workHistoryCard {
-    min-width: fit-content;
-    padding-inline: 1.5rem;
-    padding-block: 1rem;
-    border-radius: 10px;
+.sideCard {
     border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1rem;
+    background: #fafcff;
+}
+
+.sideCard h3,
+.sideCard h4 {
+    margin: 0 0 0.75rem;
+}
+
+.formHint {
+    margin: 0 0 1rem;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.myProfileForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.formField span {
+    font-weight: 600;
+}
+
+.myProfileForm input,
+.myProfileForm textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.55rem 0.65rem;
     background: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    font-family: inherit;
+}
+
+.myProfileForm textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.myProfileForm input:focus,
+.myProfileForm textarea:focus {
+    outline: none;
+    border-color: #0a66c2;
+    box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.14);
+}
+
+.saveProfileBtn {
+    background: #0a66c2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.62rem 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.saveProfileBtn:hover {
+    background: #0857a4;
+}
+
+.saveProfileBtn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.profilePostsSection {
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.profilePostsSection h4 {
+    margin: 0;
+}
+
+.profilePostsSection > p {
+    margin-top: 0.35rem;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.experienceForm {
+    margin-top: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.experienceForm textarea {
+    width: 100%;
+    min-height: 92px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.6rem;
+    background: #f8fafc;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.uploadMediaField {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    color: #334155;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.uploadMediaField input {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.5rem;
+    background: #fff;
+}
+
+.mediaName {
+    margin: 0;
+    color: #475569;
+    font-size: 0.84rem;
+}
+
+.experienceForm button {
+    width: fit-content;
+    background: #0a66c2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.experienceForm button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
 .postCard {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    padding: 0.8rem;
-    margin-bottom: 0.8rem;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
     background: #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.postThumbnail {
+    width: 100%;
+    max-height: 160px;
+    object-fit: cover;
+    display: block;
+}
+
+.postBody {
+    padding: 0.75rem;
+    margin: 0;
+    color: #334155;
+    font-size: 0.9rem;
+}
+
+.emptyText {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.workHistoryContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.workHistoryCard {
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.workTitle {
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+}
+
+.workHistoryCard p:last-child {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 900px) {
+    .contentGrid {
+        grid-template-columns: 1fr;
+    }
 }

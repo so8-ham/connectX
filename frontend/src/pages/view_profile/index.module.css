@@ -12,7 +12,6 @@
 .backDropContainer {
     width: 100%;
     height: 180px;
-    background: url("https://thumbs.dreamstime.com/b/business-man-cartoon-character-vector-illustration-print-design-instant-download-digital-download-generative-ai-business-man-321798149.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -35,6 +34,126 @@
 .profileContainerDetails {
     padding-top: 70px;
     padding-inline: 1rem;
+}
+
+.profileTopRow {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.profileInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.recentActivity {
+    flex: 0 0 280px;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.nameRow h2 {
+    margin: 0;
+}
+
+.handle {
+    color: #64748b;
+    margin: 0;
+}
+
+.role {
+    color: #334155;
+    margin: 0.4rem 0 0;
+}
+
+.actionRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+    flex-wrap: wrap;
+}
+
+.bio {
+    margin-top: 1rem;
+    color: #334155;
+}
+
+.skills {
+    margin-top: 0.5rem;
+    color: #475569;
+}
+
+.statusMessage {
+    margin: 0.5rem 0 0;
+    color: #0a66c2;
+    font-size: 0.9rem;
+}
+
+.resumeBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #0a66c2;
+    background: #fff;
+    color: #0a66c2;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.resumeBtn:hover {
+    background: #eff6ff;
+}
+
+.emptyText {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.postTextOnly {
+    padding: 1rem;
+    color: #334155;
+}
+
+.notFound {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.notFound button {
+    margin-top: 1rem;
+    padding: 0.5rem 1.2rem;
+    background: #0a66c2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.workHistory {
+    padding: 0 1rem 1.5rem;
+}
+
+.workTitle {
+    font-weight: bold;
+    margin: 0 0 0.25rem;
+}
+
+@media (max-width: 768px) {
+    .profileTopRow {
+        flex-direction: column;
+    }
+
+    .recentActivity {
+        flex: 1;
+    }
 }
 
 .Card {
