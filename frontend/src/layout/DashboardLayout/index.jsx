@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import styles from "./index.module.css";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
-import { setTokenIsThere, setTokenIsNotThere, reset as resetAuth } from '@/config/redux/reducer/authReducer';
+import { setTokenIsThere, reset as resetAuth } from '@/config/redux/reducer/authReducer';
+import { getAboutUser } from '@/config/redux/action/authAction';
 import { reset as resetPosts } from '@/config/redux/reducer/postReducer';
 import { BASE_URL } from '@/config';
 
@@ -33,6 +34,7 @@ const DashboardLayout = ({ children }) => {
     backgroundImage: null,
     cvFile: null,
   });
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   const profilesSource = profilesList.length > 0 ? profilesList : (authState?.all_users || []);
   const myUserId = authState?.user_profile?.userId?._id || authState?.user?.userId?._id || "";
@@ -49,13 +51,18 @@ const DashboardLayout = ({ children }) => {
   }, [profilesSource, authState]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (localStorage.getItem('token') === null) {
-        router.push("/login");
-      }
-      dispatch(setTokenIsThere())
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.replace("/login");
+      return;
     }
-  }, [])
+
+    dispatch(setTokenIsThere());
+    if (!authState.profileFetched) {
+      dispatch(getAboutUser({ token }));
+    }
+    setIsAuthReady(true);
+  }, [dispatch, router]);
 
   useEffect(() => {
     if (myProfile) {
@@ -302,6 +309,10 @@ const DashboardLayout = ({ children }) => {
     return allPosts.filter((post) => post?.userId?._id === userId);
   };
 
+
+  if (!isAuthReady) {
+    return null;
+  }
 
   return (
     <ProfileContext.Provider value={{ selectedProfile, setSelectedProfile }}>

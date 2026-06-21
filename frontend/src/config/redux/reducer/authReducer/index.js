@@ -62,9 +62,7 @@ const authSlice = createSlice({
         state.isError = false;
         state.isSuccess = true;
         state.loggedIn = true;
-        state.message = {
-          message: "Registration is Successful, please login",
-        }
+        state.message = "Registration is Successful"
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoding = false;

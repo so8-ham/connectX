@@ -15,16 +15,11 @@ const LoginComponent = () => {
   const [username, setusername] = useState("");
   const [name, setname] = useState("");
   useEffect(() => {
-    if (authState.loggedIn) {
-      router.push("/dashboard");
+    const token = localStorage.getItem("token");
+    if (token) {
+      router.replace("/dashboard");
     }
-  }, [authState.loggedIn]);
-
-  useEffect(() => {
-    if (localStorage.getItem("token")) {
-      router.push("/dashboard");
-    }
-  }, []);
+  }, [authState.loggedIn, router]);
 
 
   useEffect(() => {
